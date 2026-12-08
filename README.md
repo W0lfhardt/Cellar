@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Historical learning project.** This repository preserves work from an earlier software development study period. It is not presented as an active training or production project.
+
 # Cellar
 
 > Backend de gestion de cave, de stock et de commandes pour **Mjödheim**, construit comme un monolithe modulaire avec Spring Boot et Spring Modulith.
