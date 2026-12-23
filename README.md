@@ -3,6 +3,8 @@
 
 # Cellar
 
+<img src="https://raw.githubusercontent.com/W0lfhardt/w0lfhardt/main/assets/portfolio-cellar.jpg" width="600" alt="Brewery cellar and inventory visualization" />
+
 > Backend de gestion de cave, de stock et de commandes pour **Mjödheim**, construit comme un monolithe modulaire avec Spring Boot et Spring Modulith.
 
 Cellar centralise le catalogue, les lots physiques, les mouvements de stock, les réservations FEFO, les commandes et les identités dans une seule application, tout en conservant des frontières métier explicites et testables.
@@ -199,6 +201,26 @@ Sous Windows :
 
 ---
 
+## Démarrage conteneurisé (Docker uniquement)
+
+Créer `.env` depuis `.env.example` et définir un nom de base, un utilisateur, un mot de passe aléatoire et un secret JWT généré avec `openssl rand -base64 32`. Les valeurs réelles ne doivent pas être commitées. Renseigner les variables BOOTSTRAP_ADMIN si un administrateur initial est souhaité.
+
+```bash
+docker compose -f compose.yaml up -d --build
+```
+
+Ouvrir http://localhost:8080/swagger-ui/index.html et http://localhost:8080/actuator/health. Le port HTTP est lié à loopback et PostgreSQL n'est pas publié. Le volume du demo est distinct du compose.local.yaml.
+
+```bash
+docker compose -f compose.yaml down
+```
+
+Cette configuration est destinée à la **démonstration locale**, pas à l'hébergement public. La CI valide la suite Maven et le démarrage du conteneur avec une base PostgreSQL isolée.
+
+Maintenance de décembre 2026 : packaging Docker et documentation assistés par Leona / ChatGPT.
+
+---
+
 ## 🚀 Démarrage local
 
 ### Prérequis
@@ -370,5 +392,4 @@ Le socle métier, la sécurité, la documentation et la Javadoc sont en place. L
 - pagination et recherche ;
 - Redis et rate limiting lorsque leur utilité est démontrée ;
 - déploiement automatisé ;
-- dockerisation complète de l'application ;
 - observabilité et stratégie de sauvegarde.
