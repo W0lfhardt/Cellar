@@ -1,0 +1,321 @@
+<header>
+  <div class="brand">
+    <span class="mark">C</span>
+    <div>Cellar<small>BREWERY OPERATIONS</small></div>
+  </div>
+  <div class="header-right">
+    @if (demo) {
+      <span class="pill">Interactive demo</span
+      ><button class="secondary" (click)="resetDemo()" [disabled]="busy">
+        Reset data
+      </button>
+    } @else if (auth) {
+      <span>{{ name }} · {{ auth.role }}</span
+      ><button class="secondary" (click)="logout()" [disabled]="busy">
+        Sign out
+      </button>
+    }
+    <a href="https://github.com/W0lfhardt/Cellar">Source ↗</a>
+  </div>
+</header>
+@if (!demo && !auth) {
+  <main class="login">
+    <div class="hero">
+      <p class="eyebrow">CELLAR / WORKSPACE</p>
+      <h1>From brew to bottle.</h1>
+      <p>
+        Manage your brewery catalogue, batches and fulfilment in one workspace.
+      </p>
+    </div>
+    <form class="panel" (ngSubmit)="login()">
+      <h2>Sign in</h2>
+      <p>Use your configured Cellar account.</p>
+      <label
+        >Email<input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          required
+          autocomplete="username" /></label
+      ><label
+        >Password<input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          required
+          autocomplete="current-password" /></label
+      ><button [disabled]="busy">Sign in</button>
+      @if (error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+      <a href="?demo=1">Explore with fictional data instead</a>
+    </form>
+  </main>
+} @else {
+  <main>
+    <div class="hero">
+      <p class="eyebrow">BREWERY MANAGEMENT</p>
+      <h1>Your cellar, in order.</h1>
+      <p>Catalogue, stock and order fulfilment.</p>
+      @if (demo) {
+        <p class="subtle">
+          Fictional data · changes stay in this browser session.
+        </p>
+      }
+    </div>
+    <nav aria-label="Workspace sections">
+      @for (
+        tab of admin
+          ? ["Overview", "Catalogue", "Inventory", "Orders"]
+          : ["Overview", "Catalogue"];
+        track tab
+      ) {
+        <button
+          class="tab"
+          [class.selected]="view === tab"
+          (click)="view = tab"
+        >
+          {{ tab }}
+        </button>
+      }
+    </nav>
+    @if (error) {
+      <p role="alert" class="error">{{ error }}</p>
+    }
+    @if (notice) {
+      <p role="status" class="notice">{{ notice }}</p>
+    }
+    @if (view === "Overview") {
+      <div class="stats">
+        <article>
+          <small>PRODUCTS</small><strong>{{ products.length }}</strong
+          ><span>Catalogue</span>
+        </article>
+        @if (admin) {
+          <article>
+            <small>AVAILABLE STOCK</small><strong>{{ available }}</strong
+            ><span>Bottles</span>
+          </article>
+          <article>
+            <small>RESERVED</small><strong>{{ reserved }}</strong
+            ><span>Bottles</span>
+          </article>
+          <article>
+            <small>OPEN ORDERS</small><strong>{{ activeOrders }}</strong
+            ><span>Fulfilment</span>
+          </article>
+        }
+      </div>
+      <h2>Catalogue</h2>
+      <div class="cards">
+        @for (p of products; track p.id) {
+          <article>
+            <div class="product-art" [class.beer]="p.type === 'BEER'">
+              <span>{{ p.type === "MEAD" ? "MEAD" : "BEER" }}</span>
+            </div>
+            <div class="cardbody">
+              <h3>{{ p.name }}</h3>
+              <p>{{ p.description }}</p>
+              <div class="split">
+                <span>{{ p.volumeMl }} ml</span
+                ><strong>{{ p.price | currency: "EUR" }}</strong>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+      @if (!products.length) {
+        <p>No products yet. Add one in Catalogue.</p>
+      }
+    }
+    @if (view === "Catalogue") {
+      <section class="panel">
+        <h2>Products</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Volume</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of products; track p.id) {
+                <tr>
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.type }}</td>
+                  <td>{{ p.volumeMl }} ml</td>
+                  <td>{{ p.price | currency: "EUR" }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!products.length) {
+          <p>No products.</p>
+        }
+      </section>
+      @if (admin) {
+        <form class="panel form-grid" (ngSubmit)="addProduct()">
+          <h2>Add product</h2>
+          <label
+            >Name<input
+              name="name"
+              [(ngModel)]="product.name"
+              required
+              maxlength="150" /></label
+          ><label
+            >Type<select aria-label="Type" name="type" [(ngModel)]="product.type">
+              <option>MEAD</option>
+              <option>BEER</option>
+            </select></label
+          ><label
+            >Volume (ml)<input
+              name="volume"
+              type="number"
+              min="1"
+              step="1"
+              [(ngModel)]="product.volumeMl"
+              required /></label
+          ><label
+            >Price (€)<input
+              name="price"
+              type="number"
+              min="0"
+              step=".01"
+              [(ngModel)]="product.price"
+              required /></label
+          ><label class="wide"
+            >Description<input
+              name="description"
+              [(ngModel)]="product.description"
+              maxlength="2000" /></label
+          ><button [disabled]="busy">Add product</button>
+        </form>
+      }
+    }
+    @if (view === "Inventory" && admin) {
+      <section class="panel">
+        <h2>Batch inventory</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lot</th>
+                <th>Product</th>
+                <th>On hand</th>
+                <th>Reserved</th>
+                <th>Available</th>
+                <th>Expiry</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of batches; track b.id) {
+                <tr>
+                  <td>{{ b.lotNumber }}</td>
+                  <td>{{ productName(b.productId) }}</td>
+                  <td>{{ b.quantityOnHand }}</td>
+                  <td>{{ b.quantityReserved }}</td>
+                  <td>{{ b.availableQuantity }}</td>
+                  <td>{{ b.expiresOn || "—" }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!batches.length) {
+          <p>No batches yet.</p>
+        }
+      </section>
+      <form class="panel form-grid" (ngSubmit)="receive()">
+        <h2>Receive a batch</h2>
+        <label
+          >Product<select aria-label="Product" name="productId" [(ngModel)]="batch.productId">
+            @for (p of products; track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select></label
+        ><label
+          >Lot number<input
+            name="lot"
+            [(ngModel)]="batch.lotNumber"
+            required
+            maxlength="100" /></label
+        ><label
+          >Quantity<input
+            name="quantity"
+            type="number"
+            [(ngModel)]="batch.quantity"
+            min="1"
+            step="1"
+            required /></label
+        ><label
+          >Expiry (optional)<input
+            name="expiry"
+            type="date"
+            [(ngModel)]="batch.expiresOn" /></label
+        ><button [disabled]="busy || !products.length">Receive batch</button>
+      </form>
+    }
+    @if (view === "Orders" && admin) {
+      <section class="panel">
+        <h2>Orders</h2>
+        @if (!orders.length) {
+          <p>No orders yet. Create a draft below.</p>
+        }
+        @for (o of orders; track o.id) {
+          <article class="order">
+            <div class="split">
+              <h3>{{ o.orderNumber }}</h3>
+              <span class="pill">{{ o.status }}</span>
+            </div>
+            <p>
+              {{ o.customerReference || "No reference" }} ·
+              {{ o.total | currency: "EUR" }}
+            </p>
+            @for (l of o.lines; track $index) {
+              <p>{{ l.quantity }} × {{ l.productName }}</p>
+            }
+            <div class="actions">
+              @for (a of actions(o); track a) {
+                <button
+                  [disabled]="busy"
+                  [class.secondary]="a === 'cancel'"
+                  (click)="transition(o, a)"
+                >
+                  {{ a | titlecase }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </section>
+      <form class="panel form-grid" (ngSubmit)="createOrder()">
+        <h2>Create a draft order</h2>
+        <label
+          >Customer reference<input
+            name="reference"
+            [(ngModel)]="order.customerReference"
+            maxlength="150" /></label
+        ><label
+          >Product<select aria-label="Product" name="orderProduct" [(ngModel)]="order.productId">
+            @for (p of products; track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select></label
+        ><label
+          >Quantity<input
+            name="orderQuantity"
+            type="number"
+            [(ngModel)]="order.quantity"
+            min="1"
+            step="1"
+            required /></label
+        ><button [disabled]="busy || !products.length">Create draft</button>
+      </form>
+    }
+  </main>
+}
+<footer>Cellar · Angular / Spring Modulith / PostgreSQL</footer>
