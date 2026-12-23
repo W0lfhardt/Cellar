@@ -1,0 +1,41 @@
+<div class="stats">
+  <article>
+    <small>PRODUCTS</small><strong>{{ products.length }}</strong
+    ><span>Catalogue</span>
+  </article>
+  @if (admin) {
+    <article>
+      <small>AVAILABLE STOCK</small><strong>{{ available }}</strong
+      ><span>Bottles</span>
+    </article>
+    <article>
+      <small>RESERVED</small><strong>{{ reserved }}</strong
+      ><span>Bottles</span>
+    </article>
+    <article>
+      <small>OPEN ORDERS</small><strong>{{ activeOrders }}</strong
+      ><span>Fulfilment</span>
+    </article>
+  }
+</div>
+<h2>Catalogue</h2>
+<div class="cards">
+  @for (p of products; track p.id) {
+    <article>
+      <div class="product-art" [class.beer]="p.type === 'BEER'">
+        <span>{{ p.type === "MEAD" ? "MEAD" : "BEER" }}</span>
+      </div>
+      <div class="cardbody">
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="split">
+          <span>{{ p.volumeMl }} ml</span
+          ><strong>{{ p.price | currency: "EUR" }}</strong>
+        </div>
+      </div>
+    </article>
+  }
+</div>
+@if (!products.length) {
+  <p>No products yet. Add one in Catalogue.</p>
+}
