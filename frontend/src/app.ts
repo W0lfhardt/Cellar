@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 type Product = {
@@ -77,6 +77,7 @@ const sample: Product[] = [
   templateUrl: "./app.html",
 })
 export class App implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   demo =
     location.hostname.endsWith(".github.io") ||
     new URLSearchParams(location.search).get("demo") === "1";
@@ -170,6 +171,7 @@ export class App implements OnInit {
       this.error = e instanceof Error ? e.message : "Unexpected error";
     } finally {
       this.busy = false;
+      this.changeDetector.markForCheck();
     }
   }
   async login() {
