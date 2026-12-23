@@ -5,9 +5,17 @@
 
 <img src="https://raw.githubusercontent.com/W0lfhardt/w0lfhardt/main/assets/portfolio-cellar.jpg" width="600" alt="Brewery cellar and inventory visualization" />
 
-> Backend de gestion de cave, de stock et de commandes pour **Mjödheim**, construit comme un monolithe modulaire avec Spring Boot et Spring Modulith.
+> Application de gestion de cave, de stock et de commandes pour **Mjödheim**, construit comme un monolithe modulaire avec Spring Boot et Spring Modulith.
 
 Cellar centralise le catalogue, les lots physiques, les mouvements de stock, les réservations FEFO, les commandes et les identités dans une seule application, tout en conservant des frontières métier explicites et testables.
+
+## Démonstration interactive
+
+**[Ouvrir Cellar dans le navigateur](https://w0lfhardt.github.io/Cellar/)** — application Angular autonome avec données fictives, catalogue, réception de lots, réservations et cycle des commandes. Les modifications restent en mémoire dans la session du navigateur. Aucun compte réel, serveur ou donnée métier n’est exposé.
+
+Le mode réel est livré dans le conteneur Spring Boot et utilise les API authentifiées existantes. Pour le tester, configurer un administrateur initial dans `.env` (voir ci-dessous), démarrer Compose, puis ouvrir http://localhost:8080. L’interface de démonstration implémente un parcours représentatif (commande à une ligne); les règles de référence restent celles du backend, y compris les API non exposées dans l’interface. Les jetons sont conservés en mémoire, et un rechargement nécessite une nouvelle authentification.
+
+Pour travailler sur le frontend, exécuter `npm ci` puis `npm start` dans `frontend/`, avec le backend sur le port 8080. Le mode démo local est disponible via `?demo=1`. Les parcours UI sont couverts par Playwright.
 
 ---
 
@@ -209,7 +217,7 @@ Créer `.env` depuis `.env.example` et définir un nom de base, un utilisateur, 
 docker compose -f compose.yaml up -d --build
 ```
 
-Ouvrir http://localhost:8080/swagger-ui/index.html et http://localhost:8080/actuator/health. Le port HTTP est lié à loopback et PostgreSQL n'est pas publié. Le volume du demo est distinct du compose.local.yaml.
+Ouvrir http://localhost:8080 pour Angular, http://localhost:8080/swagger-ui/index.html pour Swagger et http://localhost:8080/actuator/health pour la santé. Le port HTTP est lié à loopback et PostgreSQL n'est pas publié. Le volume du demo est distinct du compose.local.yaml.
 
 ```bash
 docker compose -f compose.yaml down
