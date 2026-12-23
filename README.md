@@ -401,3 +401,7 @@ Le socle métier, la sécurité, la documentation et la Javadoc sont en place. L
 - Redis et rate limiting lorsque leur utilité est démontrée ;
 - déploiement automatisé ;
 - observabilité et stratégie de sauvegarde.
+
+## Engineering checks
+
+See [engineering and verification](docs/ENGINEERING.md) for architecture, quality commands, coverage and scope.
