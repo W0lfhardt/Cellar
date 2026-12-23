@@ -167,7 +167,7 @@
               required
               maxlength="150" /></label
           ><label
-            >Type<select name="type" [(ngModel)]="product.type">
+            >Type<select aria-label="Type" name="type" [(ngModel)]="product.type">
               <option>MEAD</option>
               <option>BEER</option>
             </select></label
@@ -232,7 +232,7 @@
       <form class="panel form-grid" (ngSubmit)="receive()">
         <h2>Receive a batch</h2>
         <label
-          >Product<select name="productId" [(ngModel)]="batch.productId">
+          >Product<select aria-label="Product" name="productId" [(ngModel)]="batch.productId">
             @for (p of products; track p.id) {
               <option [ngValue]="p.id">{{ p.name }}</option>
             }
@@ -300,7 +300,7 @@
             [(ngModel)]="order.customerReference"
             maxlength="150" /></label
         ><label
-          >Product<select name="orderProduct" [(ngModel)]="order.productId">
+          >Product<select aria-label="Product" name="orderProduct" [(ngModel)]="order.productId">
             @for (p of products; track p.id) {
               <option [ngValue]="p.id">{{ p.name }}</option>
             }
