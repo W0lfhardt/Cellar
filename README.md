@@ -3,6 +3,8 @@
 
 # Cellar
 
+[![Tests](https://github.com/W0lfhardt/Cellar/actions/workflows/test.yml/badge.svg)](https://github.com/W0lfhardt/Cellar/actions/workflows/test.yml)
+
 <img src="https://raw.githubusercontent.com/W0lfhardt/w0lfhardt/main/assets/portfolio-cellar.jpg" width="600" alt="Brewery cellar and inventory visualization" />
 
 > Application de gestion de cave, de stock et de commandes pour **Mjödheim**, construit comme un monolithe modulaire avec Spring Boot et Spring Modulith.
@@ -195,7 +197,7 @@ Le projet couvre actuellement :
 - sécurité avec de vrais JWT et PostgreSQL temporaire ;
 - concurrence des réservations, confirmations, expéditions et refresh tokens.
 
-Les tests d'intégration utilisent **Testcontainers** : Java 26 et Docker démarré sont nécessaires. Ils créent leur propre base temporaire et ne lisent pas le fichier `.env` local. Le workflow GitHub Actions exécute la même suite.
+Les tests d'intégration utilisent **Testcontainers** : Java 21 et Docker démarré sont nécessaires. Ils créent leur propre base temporaire et ne lisent pas le fichier `.env` local. Le workflow GitHub Actions exécute la même suite.
 
 ```bash
 bash mvnw test
@@ -233,7 +235,7 @@ Maintenance de décembre 2026 : packaging Docker et documentation assistés par 
 
 ### Prérequis
 
-- Java **26**
+- Java **21** (LTS)
 - Docker / Docker Compose
 - PostgreSQL via le compose local
 - Maven Wrapper fourni dans le dépôt
@@ -364,7 +366,7 @@ Les principales classes, méthodes publiques et frontières de modules disposent
 ## 🛠️ Stack technique
 
 ```text
-Java 26
+Java 21 (LTS)
 Spring Boot 4
 Spring Modulith
 Spring Security

@@ -123,7 +123,7 @@ Exemples :
 
 Les commandes, allocations, lots et sessions concernés sont relus avec des verrous pessimistes avant modification. Les verrous de lots sont acquis dans un ordre stable puis les allocations suivent FEFO. Les tokens sont verrouillés après leur compte pour coordonner refresh, connexion et suppression.
 
-Des tests d'intégration sur PostgreSQL temporaire vérifient les requêtes concurrentes, la chaîne de sécurité et les erreurs HTTP. Ils nécessitent Docker et sont exécutés par GitHub Actions avec Java 26.
+Des tests d'intégration sur PostgreSQL temporaire vérifient les requêtes concurrentes, la chaîne de sécurité et les erreurs HTTP. Ils nécessitent Docker et sont exécutés par GitHub Actions avec Java 21.
 
 ---
 
