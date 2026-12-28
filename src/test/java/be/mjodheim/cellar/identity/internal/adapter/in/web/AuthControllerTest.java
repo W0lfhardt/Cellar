@@ -122,6 +122,71 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.role").value("USER"));
     }
 
+    @Test
+    void shouldRefreshTokens() throws Exception {
+        when(authenticationService.refresh("refresh")).thenReturn(result());
+
+        mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "refreshToken": "refresh"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("access"))
+                .andExpect(jsonPath("$.refreshToken").value("refresh"));
+    }
+
+    @Test
+    void shouldLogout() throws Exception {
+        mockMvc.perform(post("/api/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "refreshToken": "refresh"
+                                }
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(authenticationService).logout("refresh");
+    }
+
+    @Test
+    void shouldReturn409ForDuplicateEmail() throws Exception {
+        when(authenticationService.register(
+                "user@example.com",
+                "User",
+                "very-secure-password"
+        )).thenThrow(new EmailAlreadyRegisteredException("user@example.com"));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "user@example.com",
+                                  "displayName": "User",
+                                  "password": "very-secure-password",
+                                  "passwordConfirm": "very-secure-password"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Email already registered"));
+    }
+
+    @Test
+    void shouldReturn404ForUnknownCurrentUser() throws Exception {
+        when(userAccountService.findCurrent(1L)).thenThrow(new UserNotFoundException(1L));
+
+        mockMvc.perform(get("/api/auth/me")
+                        .principal(new UsernamePasswordAuthenticationToken(
+                                "1",
+                                null
+                        )))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("User not found"));
+    }
+
     private static AuthenticationResult result() {
         return new AuthenticationResult(
                 "access",
